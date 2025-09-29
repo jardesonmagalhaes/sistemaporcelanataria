@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Porcelanataria</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #0a74da;
+            --dark-primary: #064a9e;
+            --light-gray: #f0f2f5;
+            --text-color: #333;
+            --text-light: #6c757d;
+            --white: #ffffff;
+            --green: #28a745;
+            --red: #dc3545;
+            --card-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+            --border-radius: 12px;
+        }
+        html { scroll-behavior: smooth; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+        body { background-color: var(--light-gray); color: var(--text-color); }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        /* --- Seção de Autenticação --- */
+        .auth-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .auth-box { width: 100%; max-width: 400px; padding: 40px; background: var(--white); border-radius: var(--border-radius); box-shadow: var(--card-shadow); text-align: center; }
+        .auth-box h2 { color: var(--primary-color); margin-bottom: 25px; }
+        .auth-box input { margin-bottom: 20px; }
+        .auth-box p { margin-top: 15px; }
+        .auth-box a { color: var(--primary-color); text-decoration: none; font-weight: 500; }
+
+        /* --- Estrutura Principal da Aplicação --- */
+        header { text-align: center; margin-bottom: 20px; position: relative; }
+        header h1 { font-size: 2.5rem; color: var(--primary-color); font-weight: 700; letter-spacing: -1px; }
+        header p { color: var(--text-light); margin-top: 5px; font-size: 1.1rem; }
+        #logout-button { background: var(--red); color: white; padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; position: absolute; top: 0; right: 0; transition: all 0.3s; }
+        #logout-button:hover { background: #c0392b; transform: translateY(-2px); }
+        
+        .nav-tabs { display: flex; gap: 10px; border-bottom: 2px solid #ddd; margin-bottom: 30px; }
+        .nav-tab { padding: 10px 20px; cursor: pointer; background: transparent; border: none; font-size: 1.1rem; font-weight: 600; color: var(--text-light); border-bottom: 4px solid transparent; transition: all 0.3s; }
+        .nav-tab.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;}
+        .section-header h2 { font-size: 1.8rem; font-weight: 600; color: var(--text-color); }
+
+        /* --- Cards de Resumo (Dashboard) --- */
+        .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; }
+        .card-resumo { background: var(--white); display: flex; align-items: center; gap: 20px; padding: 25px; border-radius: var(--border-radius); box-shadow: var(--card-shadow); transition: all 0.3s; }
+        .card-resumo:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        .card-resumo .icon { font-size: 2.5rem; padding: 15px; border-radius: 50%; display: grid; place-items: center; }
+        .card-resumo .icon.green { background: #e9f7ef; color: var(--green); }
+        .card-resumo .icon.red { background: #fceeee; color: var(--red); }
+        .card-resumo .icon.blue { background: #e7f3fe; color: var(--primary-color); }
+        .card-resumo .text h3 { font-size: 1rem; font-weight: 500; color: var(--text-light); margin-bottom: 5px; }
+        .card-resumo .text p { font-size: 1.8rem; font-weight: 700; color: var(--text-color); }
+
+        #grafico-container { background: var(--white); padding: 25px; border-radius: var(--border-radius); box-shadow: var(--card-shadow); margin-top: 30px; }
+        
+        /* --- Formulários --- */
+        form { background: var(--white); padding: 30px; border-radius: var(--border-radius); box-shadow: var(--card-shadow); margin-bottom: 40px; }
+        form h2 { margin-bottom: 25px; color: var(--primary-color); font-weight: 600; font-size: 1.5rem; text-align: center; }
+        form label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-light); }
+        form input, form textarea { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem; transition: border-color 0.3s, box-shadow 0.3s; background-color: var(--white); }
+        form input:focus, form textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(10, 116, 218, 0.2); }
+        form button { background-image: linear-gradient(45deg, var(--primary-color), var(--dark-primary)); color: white; width: 100%; padding: 14px 28px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s; }
+        form button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(10, 116, 218, 0.3); }
+        form button:disabled { background: #aaa; cursor: not-allowed; box-shadow: none; transform: none; }
+        
+        /* --- Lista de Projetos --- */
+        #agendamentos-container { display: flex; flex-direction: column; gap: 15px; }
+        .agendamento { background: var(--white); padding: 25px; border-left: 6px solid var(--primary-color); border-radius: 10px; box-shadow: var(--card-shadow); }
+        .agendamento h3 { margin-bottom: 8px; color: var(--primary-color); font-weight: 600; }
+        .agendamento p { margin: 5px 0; font-size: 0.95rem; line-height: 1.5; color: var(--text-light); }
+        .agendamento p strong { color: var(--text-color); }
+        .botoes-acao { margin-top: 15px; }
+        button.acao { margin-right: 8px; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: opacity 0.3s; }
+        .concluir { background-color: var(--green); color: white; }
+        .excluir { background-color: var(--red); color: white; }
+        .hidden { display: none; }
+
+        /* --- Responsividade --- */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            #logout-button { position: static; display: block; margin: 15px auto 0; }
+            .nav-tabs { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-section">
+        <div class="auth-container">
+            <div class="auth-box">
+                <!-- Formulário de Login -->
+                <div id="login-view">
+                    <h2>Login</h2>
+                    <form id="login-form">
+                        <label for="login-email" style="text-align: left;">Email</label>
+                        <input type="email" id="login-email" required />
+                        <label for="login-password" style="text-align: left;">Senha</label>
+                        <input type="password" id="login-password" required />
+                        <button type="submit">Entrar</button>
+                    </form>
+                    <p>Não tem uma conta? <a href="#" id="show-register">Cadastre-se</a></p>
+                </div>
+
+                <!-- Novo Formulário de Cadastro -->
+                <div id="register-view" class="hidden">
+                    <h2>Cadastro</h2>
+                    <form id="register-form">
+                        <label for="register-email" style="text-align: left;">Email</label>
+                        <input type="email" id="register-email" required />
+                        <label for="register-password" style="text-align: left;">Senha (mínimo 6 caracteres)</label>
+                        <input type="password" id="register-password" required />
+                        <button type="submit">Cadastrar</button>
+                    </form>
+                    <p>Já tem uma conta? <a href="#" id="show-login">Faça Login</a></p>
+                </div>
+                <p id="auth-error" style="color: red; text-align: center; margin-top: 15px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <div class="container">
+            <header>
+                <h1>System Porcelanataria</h1>
+                <p>Gerenciamento Simplificado de Projetos</p>
+                <button id="logout-button">Sair</button>
+            </header>
+
+            <nav class="nav-tabs">
+                <button id="tab-projetos" class="nav-tab">Projetos</button>
+                <button id="tab-dashboard" class="nav-tab">Dashboard</button>
+            </nav>
+
+            <section id="projetos-section" class="hidden">
+                <main>
+                    <form id="agendamento-form">
+                        <h2>Novo Projeto</h2>
+                        <label for="nome">Nome do Cliente</label><input type="text" id="nome" required />
+                        <label for="valor">Valor do Serviço (R$)</label><input type="number" step="0.01" id="valor" required />
+                        <label for="gasto">Gasto com Material (R$)</label><input type="number" step="0.01" id="gasto" required />
+                        <label for="servico">Serviço</label><input type="text" id="servico" required />
+                        <label for="dataEntrega">Data de Entrega</label><input type="date" id="dataEntrega" required />
+                        <label for="observacoes">Observações</label><textarea id="observacoes" rows="3"></textarea>
+                        <button type="submit">Salvar Projeto</button>
+                    </form>
+                    <div id="lista-agendamentos">
+                        <h2 style="text-align: center; margin: 40px 0 20px;">Projetos Cadastrados</h2>
+                        <div id="agendamentos-container"></div>
+                    </div>
+                </main>
+            </section>
+            
+            <section id="dashboard-section">
+                <div class="section-header">
+                    <h2>Visão Financeira</h2>
+                </div>
+                <div class="resumo">
+                    <div class="card-resumo"><div class="icon green">💰</div><div class="text"><h3>Ganhos do Mês</h3><p id="ganhosMes">R$ 0,00</p></div></div>
+                    <div class="card-resumo"><div class="icon red">💸</div><div class="text"><h3>Gastos do Mês</h3><p id="gastosMes">R$ 0,00</p></div></div>
+                    <div class="card-resumo"><div class="icon blue">📈</div><div class="text"><h3>Lucro do Mês</h3><p id="lucroMes">R$ 0,00</p></div></div>
+                </div>
+                <div id="grafico-container">
+                    <canvas id="grafico-financeiro"></canvas>
+                </div>
+            </section>
+            
+            <!-- Nova Seção de Assinatura -->
+            <section id="subscription-section" class="hidden">
+                <div class="container" style="max-width: 600px; margin-top: 50px;">
+                    <div style="text-align: center; padding: 40px; background: white; border-radius: 12px; box-shadow: var(--card-shadow);">
+                        <h2>Acesso Exclusivo</h2>
+                        <p style="margin: 15px 0 30px; font-size: 1.1rem; color: var(--text-light);">Para gerenciar seus projetos, você precisa de uma assinatura ativa.</p>
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+                            <button class="acao" style="background-color: var(--primary-color); color: white; padding: 15px 30px; width: 100%; max-width: 300px; font-size: 1rem;" onclick="checkout('mensal')">
+                                Assinar Plano Mensal<br><strong style="font-size: 1.2rem;">R$ 49,90</strong>
+                            </button>
+                            <button class="acao" style="background-color: var(--green); color: white; padding: 15px 30px; width: 100%; max-width: 300px; font-size: 1rem;" onclick="checkout('anual')">
+                                Assinar Plano Anual<br><strong style="font-size: 1.2rem;">R$ 499,90</strong>
+                            </button>
+                        </div>
+                        <p style="margin-top: 30px;"><button id="logout-button-sub" style="background: none; border: none; color: var(--primary-color); cursor: pointer; font-size: 1rem;">Sair</button></p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    
+    <script type="module">
+        // --- 1. CONFIGURAÇÃO DO FIREBASE ---
+        // Configuração do seu projeto Firebase.
+        const firebaseConfig = {
+            apiKey: "AIzaSyAekHi4z6apBemYDzcxuyJpAxxXhyAlNG0",
+            authDomain: "system-porcelanataria.firebaseapp.com",
+            projectId: "system-porcelanataria",
+            storageBucket: "system-porcelanataria.appspot.com", // Corrigido para o padrão .appspot.com
+            messagingSenderId: "761698368625",
+            appId: "1:761698368625:web:83d0a3509d5f8b3d36efd0",
+            measurementId: "G-5QCEMVNDVK"
+        };
+
+        // Importar funções do Firebase SDK (usando uma versão estável e compatível)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            query,
+            where,
+            getDocs,
+            doc,
+            updateDoc,
+            deleteDoc,
+            orderBy,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- 2. SELETORES DE ELEMENTOS E VARIÁVEIS GLOBAIS ---
+        const authSection = document.getElementById('auth-section');
+        const appContainer = document.getElementById('app-container');
+        const subscriptionSection = document.getElementById('subscription-section');
+
+        const loginView = document.getElementById('login-view');
+        const registerView = document.getElementById('register-view');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const authError = document.getElementById('auth-error');
+        const logoutButton = document.getElementById('logout-button');
+        const logoutButtonSub = document.getElementById('logout-button-sub');
+
+        const tabProjetos = document.getElementById('tab-projetos');
+        const tabDashboard = document.getElementById('tab-dashboard');
+        const projetosSection = document.getElementById('projetos-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+
+        const formProjetos = document.getElementById("agendamento-form");
+        const containerProjetos = document.getElementById("agendamentos-container");
+        const listaAgendamentos = document.getElementById('lista-agendamentos');
+
+        let agendamentos = [];
+        let graficoFinanceiro = null;
+        let currentUser = null;
+
+        // --- 3. LÓGICA DE NAVEGAÇÃO ---
+        showRegisterLink.addEventListener('click', (e) => { e.preventDefault(); loginView.classList.add('hidden'); registerView.classList.remove('hidden'); });
+        showLoginLink.addEventListener('click', (e) => { e.preventDefault(); loginView.classList.remove('hidden'); registerView.classList.add('hidden'); });
+        
+        tabProjetos.addEventListener('click', () => {
+            tabProjetos.classList.add('active');
+            tabDashboard.classList.remove('active');
+            projetosSection.classList.remove('hidden');
+            dashboardSection.classList.add('hidden');
+        });
+        tabDashboard.addEventListener('click', () => {
+            tabDashboard.classList.add('active');
+            tabProjetos.classList.remove('active');
+            dashboardSection.classList.remove('hidden');
+            projetosSection.classList.add('hidden');
+        });
+
+        // --- 4. FUNÇÕES GERAIS E DE PROJETOS ---
+        const moeda = (valor) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor || 0);
+
+        function criarAgendamentoHTML(agendamento) {
+            const div = document.createElement("div");
+            div.className = "agendamento";
+            div.id = `projeto-${agendamento.id}`;
+            const dataFormatada = new Date(agendamento.data_entrega + 'T03:00:00').toLocaleDateString('pt-BR');
+            const obsHTML = agendamento.observacoes ? `<p><strong>Observações:</strong> ${agendamento.observacoes}</p>` : '';
+            div.innerHTML = `
+                <h3>${agendamento.nome}</h3>
+                <p><strong>Serviço:</strong> ${agendamento.servico}</p>
+                <p><strong>Valor:</strong> ${moeda(agendamento.valor)}</p>
+                <p><strong>Gasto:</strong> ${moeda(agendamento.gasto)}</p>
+                <p><strong>Data de entrega:</strong> ${dataFormatada}</p>
+                ${obsHTML}
+                <p><strong>Status:</strong> ${agendamento.concluido ? "✅ Concluído" : "⏳ Pendente"}</p>
+                <div class="botoes-acao">
+                    ${!agendamento.concluido ? `<button class="acao concluir" onclick="concluirAgendamento('${agendamento.id}')">Concluir</button>` : ''}
+                    <button class="acao excluir" onclick="excluirAgendamento('${agendamento.id}')">Excluir</button>
+                </div>`;
+            return div;
+        }
+
+        async function carregarDadosErenderizar() {
+            if (!currentUser) return;
+            const projetosRef = collection(db, 'users', currentUser.uid, 'agendamentos');
+            const q = query(projetosRef, orderBy('data_entrega', 'asc'));
+
+            onSnapshot(q, (querySnapshot) => {
+                agendamentos = [];
+                querySnapshot.forEach((doc) => { agendamentos.push({ id: doc.id, ...doc.data() }); });
+                
+                containerProjetos.innerHTML = "";
+                if (agendamentos.length > 0) {
+                    agendamentos.forEach(item => containerProjetos.appendChild(criarAgendamentoHTML(item)));
+                } else {
+                    containerProjetos.innerHTML = "<p style='text-align:center;'>Nenhum projeto cadastrado ainda.</p>";
+                }
+                atualizarDashboard();
+            }, (error) => {
+                console.error("Erro ao buscar projetos:", error);
+                alert("Não foi possível carregar os projetos.");
+            });
+        }
+
+        // COLE SUAS FUNÇÕES 'atualizarDashboard' e 'renderizarGraficoFinanceiro' AQUI
+        function atualizarDashboard() {
+            const hoje = new Date();
+            const mesAtual = hoje.getMonth();
+            const anoAtual = hoje.getFullYear();
+
+            const projetosConcluidosDoMes = agendamentos.filter(a => {
+                const dataEntrega = new Date(a.data_entrega + 'T03:00:00');
+                return a.concluido && dataEntrega.getMonth() === mesAtual && dataEntrega.getFullYear() === anoAtual;
+            });
+
+            const ganhos = projetosConcluidosDoMes.reduce((acc, a) => acc + a.valor, 0);
+            const gastos = projetosConcluidosDoMes.reduce((acc, a) => acc + a.gasto, 0);
+            
+            document.getElementById("ganhosMes").textContent = moeda(ganhos);
+            document.getElementById("gastosMes").textContent = moeda(gastos);
+            document.getElementById("lucroMes").textContent = moeda(ganhos - gastos);
+
+            renderizarGraficoFinanceiro(agendamentos);
+        }
+
+        function renderizarGraficoFinanceiro(dados) {
+            const ctx = document.getElementById('grafico-financeiro').getContext('2d');
+            const labels = [];
+            const ganhosData = [];
+            const gastosData = [];
+            const hoje = new Date();
+
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+                labels.push(d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
+
+                const projetosDoMes = dados.filter(p => {
+                    const dataProjeto = new Date(p.data_entrega + 'T03:00:00');
+                    return p.concluido && dataProjeto.getMonth() === d.getMonth() && dataProjeto.getFullYear() === d.getFullYear();
+                });
+
+                const ganhosMes = projetosDoMes.reduce((acc, p) => acc + p.valor, 0);
+                const gastosMes = projetosDoMes.reduce((acc, p) => acc + p.gasto, 0);
+                ganhosData.push(ganhosMes);
+                gastosData.push(gastosMes);
+            }
+
+            if (graficoFinanceiro) {
+                graficoFinanceiro.destroy();
+            }
+
+            graficoFinanceiro = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Ganhos', data: ganhosData, backgroundColor: 'rgba(10, 116, 218, 0.7)', borderColor: 'rgba(10, 116, 218, 1)', borderWidth: 1, borderRadius: 5 },
+                        { label: 'Gastos', data: gastosData, backgroundColor: 'rgba(220, 53, 69, 0.7)', borderColor: 'rgba(220, 53, 69, 1)', borderWidth: 1, borderRadius: 5 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: (value) => moeda(value) } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${moeda(context.raw)}` } }
+                    }
+                }
+            });
+        }
+        // --- FIM DAS FUNÇÕES DO DASHBOARD ---
+        
+        // --- 5. EVENT LISTENERS E AÇÕES CRUD ---
+        formProjetos.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitButton = formProjetos.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Salvando...';
+
+            const novoAgendamento = {
+                nome: document.getElementById("nome").value.trim(),
+                valor: parseFloat(document.getElementById("valor").value),
+                gasto: parseFloat(document.getElementById("gasto").value),
+                servico: document.getElementById("servico").value.trim(),
+                data_entrega: document.getElementById("dataEntrega").value,
+                observacoes: document.getElementById("observacoes").value.trim(),
+                concluido: false,
+            };
+
+            try {
+                const projetosRef = collection(db, 'users', currentUser.uid, 'agendamentos');
+                await addDoc(projetosRef, novoAgendamento);
+                formProjetos.reset();
+                listaAgendamentos.scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                console.error("Erro ao salvar projeto:", error);
+                alert("Ocorreu um erro ao salvar o projeto.");
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Salvar Projeto';
+            }
+        });
+
+        window.concluirAgendamento = async function(id) {
+            const docRef = doc(db, 'users', currentUser.uid, 'agendamentos', id);
+            try { await updateDoc(docRef, { concluido: true }); } 
+            catch (error) { console.error('Erro ao concluir:', error); }
+        }
+
+        window.excluirAgendamento = async function(id) {
+            if (confirm("Deseja realmente excluir este projeto?")) {
+                const docRef = doc(db, 'users', currentUser.uid, 'agendamentos', id);
+                try { await deleteDoc(docRef); } 
+                catch (error) { console.error('Erro ao excluir:', error); }
+            }
+        }
+
+        // --- 6. LÓGICA DE AUTENTICAÇÃO E ASSINATURA ---
+        onAuthStateChanged(auth, user => {
+            // Esconde tudo por padrão ao checar o status
+            authSection.classList.add('hidden');
+            appContainer.classList.add('hidden');
+            subscriptionSection.classList.add('hidden');
+
+            if (user) {
+                currentUser = user;
+                const customerDocRef = doc(db, 'customers', user.uid);
+                
+                onSnapshot(customerDocRef, async (snap) => {
+                    const subscriptionsQuery = query(collection(db, 'customers', user.uid, 'subscriptions'), where("status", "in", ["trialing", "active"]));
+                    const subsSnap = await getDocs(subscriptionsQuery);
+
+                    if (!subsSnap.empty) { // Se encontrar uma assinatura ativa...
+                        appContainer.classList.remove('hidden');
+                        projetosSection.classList.remove('hidden');
+                        dashboardSection.classList.add('hidden');
+                        tabProjetos.classList.add('active');
+                        tabDashboard.classList.remove('active');
+                        await carregarDadosErenderizar();
+                    } else {
+                        // USUÁRIO LOGADO, MAS SEM ASSINATURA ATIVA
+                        appContainer.classList.remove('hidden');
+                        subscriptionSection.classList.remove('hidden');
+                        projetosSection.classList.add('hidden');
+                        dashboardSection.classList.add('hidden');
+                    }
+                }, (error) => { // Se houver erro ao buscar o documento (ex: permissão negada)
+                    console.error("Erro ao verificar assinatura:", error);
+                    // Mostra a tela de assinatura por segurança
+                    appContainer.classList.remove('hidden');
+                    subscriptionSection.classList.remove('hidden');
+                    projetosSection.classList.add('hidden');
+                    dashboardSection.classList.add('hidden');
+                });
+            } else {
+                currentUser = null;
+                authSection.classList.remove('hidden'); // Mostra a tela de login/cadastro
+            }
+        });
+
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            authError.textContent = '';
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            createUserWithEmailAndPassword(auth, email, password)
+                .catch(error => { authError.textContent = "Erro ao cadastrar. Verifique o e-mail e a senha."; console.error(error); });
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            authError.textContent = '';
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            signInWithEmailAndPassword(auth, email, password)
+                .catch(error => { authError.textContent = 'Email ou senha inválidos.'; console.error(error); });
+        });
+
+        const doSignOut = () => { signOut(auth).catch(error => console.error("Erro ao sair:", error)); }
+        logoutButton.addEventListener('click', doSignOut);
+        logoutButtonSub.addEventListener('click', doSignOut);
+
+        // --- 7. LÓGICA DE CHECKOUT (PAGAMENTO) ---
+        async function checkout(plan) {
+            let priceId = '';
+            // !! ATENÇÃO: Substitua pelos IDs de Preço REAIS do seu Stripe !!
+            if (plan === 'mensal') {
+                priceId = 'price_SEU_ID_MENSAL'; // <<-- TROCAR
+            } else if (plan === 'anual') {
+                priceId = 'price_SEU_ID_ANUAL'; // <<-- TROCAR
+            }
+            if (!priceId.startsWith('price_')) {
+                alert('Configure os IDs de preço do Stripe no código Javascript (index.html, linha 500 aprox.)');
+                return;
+            }
+
+            const checkoutSessionRef = collection(db, 'customers', currentUser.uid, 'checkout_sessions');
+            const docRef = await addDoc(checkoutSessionRef, {
+                price: priceId,
+                success_url: window.location.href,
+                cancel_url: window.location.href,
+            });
+
+            onSnapshot(docRef, (snap) => {
+                const { error, url } = snap.data();
+                if (error) { alert(`Ocorreu um erro: ${error.message}`); }
+                if (url) { window.location.assign(url); }
+            });
+        }
+        window.checkout = checkout; // Torna a função acessível pelo onclick do HTML
+    </script>
+</body>
+</html>
