@@ -515,9 +515,9 @@
             let priceId = '';
             // !! ATENÇÃO: Substitua pelos IDs de Preço REAIS do seu Stripe !!
             if (plan === 'mensal') {
-                priceId = 'price_SEU_ID_MENSAL'; // <<-- TROCAR
+                priceId = 'prod_T983Izt3qB3P0N';
             } else if (plan === 'anual') {
-                priceId = 'price_SEU_ID_ANUAL'; // <<-- TROCAR
+                priceId = 'prod_T9851BE8BHnvEH'; 
             }
             if (!priceId.startsWith('price_')) {
                 alert('Configure os IDs de preço do Stripe no código Javascript (index.html, linha 500 aprox.)');
